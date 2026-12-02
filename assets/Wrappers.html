@@ -2609,6 +2609,30 @@ Missiles beyond this distance are ignored for threat evaluation and defensive re
 						</td>
 					</tr>
 					<tr>
+						<td><span class="parameter">ResetLossExp</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>Clears the loss,expenditure and weapons lost for a side
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">ResetLosses</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>Clears the losses for a side
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">ResetExpenditures</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>Clears the expenditures for a side
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">ResetWeaponsLost</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>Clears the weapons lost for a side
+						</td>
+					</tr>
+					<tr>
 						<td><span class="parameter">unitsBy</span>
 						<td><span class="types"><span class="method">method</span>(UnitType[[,Category],Subtype])</span>
 						<td> Returns table <span class="table"><a href="Tables.html#table_UnitList">UnitList</a></span> of units ,
@@ -2632,6 +2656,21 @@ Missiles beyond this distance are ignored for threat evaluation and defensive re
 						<code>local u = side:unitsInArea({Area = { 'RP-3137', 'RP-3139', 'RP-3136', 'RP-3138'},<br> TargetFilter = { TargetType = 'Ship' } })
 						</code>
 						</div-->
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">DisengageTargets</span>
+						<td><span class="types"><span class="method">method</span>(<span
+									class="table">{unit GUIDs}</span>)</span>
+						<td>Drops all target contacts from list of units
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">DropTarget</span>
+						<td><span class="types"><span class="method">method</span>(<span
+									class="table">{unit GUIDs}</span>,<span
+									class="string">contact GUID</span>)</span>
+						<td>Drops a target contact from list of units
 						</td>
 					</tr>
 				</table>
@@ -3601,6 +3640,19 @@ Missiles beyond this distance are ignored for threat evaluation and defensive re
 						<td>
 							Send the unit to replenish. Returns <span class="table">{ success, reason }</span> success = false if
 							method call fails, reason = why replenishment failed where blank reason means unit is set to replenish.
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">DisengageTargets</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>Drops all target contacts for this unit
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">DropTarget</span>
+						<td><span class="types"><span class="method">method</span>(<span
+									class="string">contact GUID</span>)</span>
+						<td>Drops target contact for this unit
 						</td>
 					</tr>
 				</table>
