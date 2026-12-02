@@ -133,6 +133,7 @@ end<br>
 					<li><span class="wrapper"><a href="#wrapper_Magazine">Magazine</a></span></li>
 					<li><span class="wrapper"><a href="#wrapper_Mission">Mission</a></span></li>
 					<li><span class="wrapper"><a href="#wrapper_Mount">Mount Device</a></span></li>
+					<li><span class="wrapper"><a href="#wrapper_Network">Network</a></span></li>
 					<li><span class="wrapper"><a href="#wrapper_Operation">Operation</a></span></li>
 					<!--<li><span class="wrapper"><a href="#wrapper_Point">Point</a></span></li>-->
 					<li><span class="wrapper"><a href="#wrapper_ReferencePoint">ReferencePoint</a></span></li>
@@ -1820,6 +1821,87 @@ Missiles beyond this distance are ignored for threat evaluation and defensive re
 
 
 				<hr>
+				<a class="anchor" id="wrapper_Network"></a>
+				<h3>Network</h3>
+				<p>A communication network of the Point To Point Communication System (shown as a cluster in the Comm Data
+					Manager). Units in the same network can share contacts, as long as their comm devices are compatible and in
+					range. Obtain one with Side <span class="parameter">:createNetwork()</span>, Side
+					<span class="parameter">:networks()</span> or Unit <span class="parameter">:getNets()</span>; there is no
+					ScenEdit_GetNetwork().</p>
+				<div class="note-caution">
+					<p>
+						<strong>Caution:</strong> Networks only take effect when the realism setting
+						<code>PointToPointComm</code> is enabled (<code>ScenEdit_UpdateRSetting('PointToPointComm', true)</code>).
+						With the setting off the methods still run and return true, but the networks do not change how contacts
+						are shared. With the setting on, every unit added to the scenario is automatically placed in a generic
+						network ("Generic # n").
+					</p>
+				</div>
+				<table class="table_borders" style="width: 100%; margin-left: 0px;">
+					<tr>
+						<th>Field</th>
+						<th>Type</th>
+						<th>Description</th>
+						<th>Comments</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">name</span>
+						<td><span class="types"><span class="string">string</span></span>
+						<td>Name of the network, as passed to createNetwork() <span class="readonly">READ ONLY</span> <span class="pro_only">PRO ONLY</span>
+						<td></td>
+					</tr>
+					<tr>
+						<td><span class="parameter">id</span>
+						<td><span class="types"><span class="string">string</span></span>
+						<td>Network identifier, in the format <code>&lt;sideGUID&gt;_&lt;sideGUID&gt;_&lt;n&gt;</code> <span class="readonly">READ ONLY</span> <span class="pro_only">PRO ONLY</span>
+						<td>A new network can reuse the id of a removed one. Prefer the name to refer to a network.</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">addUnit</span>
+						<td><span class="types"><span class="method">method</span>(unitGUID|unitName)</span>
+						<td>Adds the unit to the network. Returns <span class="types"><span class="boolean">True/False</span></span>
+							(false if the unit is not found) <span class="pro_only">PRO ONLY</span>
+						<td></td>
+					</tr>
+					<tr>
+						<td><span class="parameter">removeUnit</span>
+						<td><span class="types"><span class="method">method</span>(unitGUID)</span>
+						<td>Removes the unit from the network. Returns <span class="types"><span class="boolean">True/False</span></span> <span class="pro_only">PRO ONLY</span>
+						<td></td>
+					</tr>
+					<tr>
+						<td><span class="parameter">clear</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>Removes all units from the network. The network itself is kept. Returns <span class="types"><span
+									class="boolean">True/False</span></span> <span class="pro_only">PRO ONLY</span>
+						<td></td>
+					</tr>
+					<tr>
+						<td><span class="parameter">remove</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>Deletes the network from its side. Returns <span class="types"><span class="boolean">True/False</span></span> <span class="pro_only">PRO ONLY</span>
+						<td>The wrapper is not invalidated: later calls on it still return true but do nothing.</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">ToString</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>Returns the wrapper class name ('Command_Core.LuaWrapper_CommNetwork') <span class="pro_only">PRO ONLY</span>
+						<td>Use <code>.name</code> and <code>.id</code> to identify the network.</td>
+					</tr>
+				</table>
+				<h5>Example</h5>
+				<div class="example">
+					<code>local side = VP_GetSide({side=<span class="string">'Blue'</span>})<br>
+						local net = side:createNetwork(<span class="string">'TF-NET'</span>) -- nil if the side already has 'TF-NET'<br>
+						side:addUnitToNetwork(<span class="string">'TF-NET'</span>, unitA.guid)<br>
+						net:addUnit(unitB.guid)<br>
+						for _, n in ipairs(unitA:getNets() or {}) do print(n.name, n.id) end
+					</code>
+				</div>
+				<br />
+
+
+				<hr>
 				<a class="anchor" id="wrapper_Operation"></a>
 				<h3>Operation</h3>
 
@@ -2634,8 +2716,44 @@ Missiles beyond this distance are ignored for threat evaluation and defensive re
 						</div-->
 						</td>
 					</tr>
+					<tr>
+						<td><span class="parameter">addUnitToNetwork</span>
+						<td><span class="types"><span class="method">method</span>(netName|netID, unitGUID|unitName)</span>
+						<td> Adds the unit to the side's <span class="wrapper"><a href="#wrapper_Network">Network</a></span>.
+							Returns <span class="types"><span class="boolean">True/False</span></span> (false if the network or unit is
+							not found, or the unit belongs to another side) <span class="pro_only">PRO ONLY</span>
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">createNetwork</span>
+						<td><span class="types"><span class="method">method</span>(netName)</span>
+						<td> Creates a network on the side. Returns the new <span class="wrapper"><a href="#wrapper_Network">Network</a></span>,
+							or nil if the side already has a network with that name. Different sides can use the same name.
+							<span class="pro_only">PRO ONLY</span>
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">networks</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td> Returns table <span class="table">{ <a href="#wrapper_Network">Network</a>, ... }</span> of the side's
+							networks. Call it as a method: <code>side:networks()</code> <span class="pro_only">PRO ONLY</span>
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">removeNetwork</span>
+						<td><span class="types"><span class="method">method</span>(netName)</span>
+						<td> Deletes the network from the side. Returns <span class="types"><span class="boolean">True/False</span></span>
+							(false if not found) <span class="pro_only">PRO ONLY</span>
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">removeUnitFromNetwork</span>
+						<td><span class="types"><span class="method">method</span>(netName, unitGUID)</span>
+						<td> Removes the unit from the network. Returns <span class="types"><span class="boolean">True/False</span></span>
+							<span class="pro_only">PRO ONLY</span>
+						</td>
+					</tr>
 				</table>
-
 				<br />
 
 				<h4><a href="Examples.html#Example_Wrapper_Side" target="wrapper_side">Examples</a></h4>
@@ -3497,6 +3615,32 @@ Missiles beyond this distance are ignored for threat evaluation and defensive re
 							Filters unit on <code>type</code> of component and returns a <span class="table">
 								<a href="Tables.html#table_Component">Component</a>
 							</span> table.
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">addToNet</span>
+						<td><span class="types"><span class="method">method</span>(netName|netID)</span>
+						<td>
+							Adds the unit to a <span class="wrapper"><a href="#wrapper_Network">Network</a></span> of its side.
+							Returns <span class="types"><span class="boolean">True/False</span></span> (false if the network is not found)
+							<span class="pro_only">PRO ONLY</span>
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">getNets</span>
+						<td><span class="types"><span class="method">method</span>()</span>
+						<td>
+							Returns table <span class="table">{ <a href="#wrapper_Network">Network</a>, ... }</span> of the networks
+							the unit belongs to, an empty table if it was removed from all of them, or nil if it has never been in a
+							network. Use <code>unit:getNets() or {}</code> <span class="pro_only">PRO ONLY</span>
+						</td>
+					</tr>
+					<tr>
+						<td><span class="parameter">removeFromNet</span>
+						<td><span class="types"><span class="method">method</span>(netName|netID)</span>
+						<td>
+							Removes the unit from the network. Returns <span class="types"><span class="boolean">True/False</span></span>
+							<span class="pro_only">PRO ONLY</span>
 						</td>
 					</tr>
 					<tr>
